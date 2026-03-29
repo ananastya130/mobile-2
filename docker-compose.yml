@@ -1,0 +1,42 @@
+# Local development stack (without Kubernetes)
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mood-postgres
+    environment:
+      POSTGRES_USER: mooduser
+      POSTGRES_PASSWORD: moodpassword
+      POSTGRES_DB: moodtracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mooduser -d moodtracker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mood-backend
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://mooduser:moodpassword@postgres:5432/moodtracker
+      JWT_SECRET: local-dev-secret-change-in-prod
+      PORT: 3000
+      NODE_ENV: development
+      LOG_LEVEL: debug
+      ALLOWED_ORIGINS: "*"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    volumes:
+      - ./backend/src:/app/src   # hot reload in dev
+
+volumes:
+  postgres_data:

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: mood-tracker
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard   # adjust to your cloud provider (gp2 for AWS, premium-rwo for GKE, etc.)
+  resources:
+    requests:
+      storage: 10Gi
